@@ -241,7 +241,9 @@ simple for a project of this size.
 │                      # /get-food-details endpoints
 ├── food101_model.h5   # Pre-trained MobileNetV2 model
 ├── food_list.txt      # The 18 recognised food class names
-└── requirements.txt   # Python dependencies
+├── requirements.txt   # Python dependencies
+├── .env.example       # Template for the CALORIE_NINJAS_API_KEY setting (placeholder only)
+└── .gitignore         # Keeps .env and Python caches out of version control
 ```
 
 ## Setup
@@ -250,8 +252,9 @@ simple for a project of this size.
 
 - Python 3
 - A CalorieNinjas API key — the server queries the CalorieNinjas API for
-  nutritional information, so a valid API key is required (set it in
-  `app.py`)
+  nutritional information, so a valid API key is required. Set it as the
+  `CALORIE_NINJAS_API_KEY` environment variable before starting the server
+  (see [Run](#run) below). Never put the key in the code or commit it.
 
 ### Run
 
@@ -259,9 +262,14 @@ simple for a project of this size.
 # Install dependencies (run inside the project folder)
 pip install -r requirements.txt
 
+# Set your CalorieNinjas API key (get one at https://calorieninjas.com)
+export CALORIE_NINJAS_API_KEY="your-key-here"
+
 # Start the server
 python app.py
 ```
+
+The server exits with a clear error if `CALORIE_NINJAS_API_KEY` is not set.
 
 The server runs on `http://0.0.0.0:5000`. To call it from the mobile app, use
 your machine's local IP address on the same network, e.g.
@@ -279,9 +287,18 @@ trained and tested in Anaconda Jupyter Notebook.
 - The API currently runs in Flask **debug mode** (`app.run(debug=True)`) and
   is intended for **local development only** — do not expose it directly to
   the internet.
-- Keep the CalorieNinjas API key out of version control: move it to an
-  environment variable rather than hard-coding it in `app.py`, and rotate
-  the key if it has ever been committed.
+- The CalorieNinjas API key is read from the `CALORIE_NINJAS_API_KEY`
+  environment variable at startup (`app.py` exits with an error if it is
+  not set) and is never hard-coded or committed. A `.env.example` file
+  shows the variable name with a placeholder value only, and `.gitignore`
+  excludes `.env`, so a real key stays out of version control.
+- **Rotate the key:** an earlier version of `app.py` contained a hard-coded
+  key, so that key still exists in the repo's git history. Generate a new
+  key in the CalorieNinjas dashboard and update the environment variable;
+  treat the old key as compromised. Removing it from history entirely
+  would require rewriting the repo's history (for example with
+  `git filter-repo`), which changes commit hashes and needs everyone using
+  the repo to re-clone — only do that if you decide it is worth it.
 - The endpoints have no authentication of their own, so anyone who can reach
   the server can use them; add authentication (and HTTPS) before any public
   deployment.

@@ -1,11 +1,24 @@
 from flask import Flask, request, jsonify
+import os
 import tensorflow as tf
 from PIL import Image
 import numpy as np
 import requests
 import json
 
+
 app = Flask(__name__)
+
+# CalorieNinjas API key — read from the environment, never hard-coded.
+# Get a key at https://calorieninjas.com, then set it before starting the server:
+#   export CALORIE_NINJAS_API_KEY="your-key-here"
+CALORIE_NINJAS_API_KEY = os.environ.get("CALORIE_NINJAS_API_KEY")
+if not CALORIE_NINJAS_API_KEY:
+    raise RuntimeError(
+        "CALORIE_NINJAS_API_KEY environment variable is not set. "
+        "Set it before starting the server, e.g. "
+        'export CALORIE_NINJAS_API_KEY="your-key-here"'
+    )
 
 # Load the model
 model = tf.keras.models.load_model('food101_model.h5')
@@ -50,7 +63,7 @@ def predict():
 
     api_url = 'https://api.calorieninjas.com/v1/nutrition?query='
     query = food_name
-    response = requests.get(api_url + query, headers={'X-Api-Key': '47Z/tQ+avRyK8y/AKsnZWg==zsJqm8Y4re332mKj'})
+    response = requests.get(api_url + query, headers={'X-Api-Key': CALORIE_NINJAS_API_KEY})
     # Return the food name as a JSON response
     print(food_name)
     print(response.text)
@@ -58,7 +71,7 @@ def predict():
     if response.ok:
         data=json.loads(response.text)
         new_data = data['items'][0]
-    
+
     return jsonify(new_data)
 
 @app.route('/get-food-details', methods=['POST'])
@@ -69,12 +82,13 @@ def get_food_details():
     food_name = data.get('food_name')
     api_url = 'https://api.calorieninjas.com/v1/nutrition?query='
     query = food_name
-    response = requests.get(api_url + query, headers={'X-Api-Key': '47Z/tQ+avRyK8y/AKsnZWg==zsJqm8Y4re332mKj'})
+    response = requests.get(api_url + query, headers={'X-Api-Key': CALORIE_NINJAS_API_KEY})
     new_data={}
     if response.ok:
         data=json.loads(response.text)
         new_data = data['items'][0]
     return jsonify(new_data)
     
+
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)
