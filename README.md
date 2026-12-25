@@ -1,4 +1,4 @@
-# Live Food Image Calorie Estimation — REST API
+# Live Food Image Calorie Estimation: REST API
 
 A Python REST API that identifies food in a photo and returns its nutritional
 information. Send it a food image and it replies with the recognised dish
@@ -13,8 +13,8 @@ Bradley Patrick.
 ## The problem
 
 Obesity and diet-related illnesses are rising worldwide, yet the traditional
-ways of tracking what you eat — manually recording meals and counting calories
-— are burdensome, inaccurate and hard to keep up over time. This project uses
+ways of tracking what you eat, manually recording meals and counting calories
+,  are burdensome, inaccurate and hard to keep up over time. This project uses
 the smartphone camera, computer vision and machine learning to make dietary
 tracking as simple as taking a photo. This API is the server side of that
 system: it takes a food photo, recognises the dish with a trained neural
@@ -59,7 +59,7 @@ Flask REST API  (app.py, port 5000)
         └── JSON response to the app
 ```
 
-The heavy work — running the neural network — happens on the server rather
+The heavy work, running the neural network, happens on the server rather
 than the phone, so the app stays responsive on devices with limited processing
 power. The API is stateless (REST): each request carries everything the
 server needs, which keeps the system scalable and easy to maintain. The
@@ -70,23 +70,23 @@ project would have to maintain and keep updated.
 
 What happens inside the server for an image, step by step:
 
-1. **Startup** — when `app.py` starts, it loads the pre-trained model from
+1. **Startup**: when `app.py` starts, it loads the pre-trained model from
    `food101_model.h5` with TensorFlow/Keras (`tf.keras.models.load_model`)
    and reads the 18 class names from `food_list.txt`.
-2. **Receive the image** — `POST /predict` accepts a `multipart/form-data`
+2. **Receive the image**: `POST /predict` accepts a `multipart/form-data`
    request with the image in the `file` field. If no file is provided, or no
    file is selected, it returns a `400` error.
-3. **Pre-process** — `preprocess_image()` resizes the image to **224×224**
+3. **Pre-process**: `preprocess_image` resizes the image to **224×224**
    (the input size the model expects), converts it to a NumPy array,
-   normalises the pixel values to **0–1** (dividing by 255.0) and adds a
+   normalises the pixel values to **0-1** (dividing by 255.0) and adds a
    batch dimension.
-4. **Classify** — the model predicts a probability distribution over the 18
+4. **Classify**: the model predicts a probability distribution over the 18
    food categories; `argmax` picks the most likely class, and the class
    index is mapped to a food name using the list from `food_list.txt`.
-5. **Nutrition lookup** — the server calls the CalorieNinjas API
+5. **Nutrition lookup**: the server calls the CalorieNinjas API
    (`GET https://api.calorieninjas.com/v1/nutrition?query=<food name>`)
    with the predicted food name.
-6. **Respond** — the first item from CalorieNinjas' response is returned to
+6. **Respond**: the first item from CalorieNinjas' response is returned to
    the client as JSON. If the nutrition lookup fails, an empty JSON object
    is returned.
 
@@ -100,14 +100,14 @@ from the model.
 
 Classifies a food image and returns its nutritional information.
 
-**Request** — `multipart/form-data` with the image in the `file` field:
+**Request**: `multipart/form-data` with the image in the `file` field:
 
 ```bash
 curl -X POST http://localhost:5000/predict \
   -F "file=@pizza.jpg"
 ```
 
-**Response** — `200 OK`, JSON with the nutritional information for the
+**Response**: `200 OK`, JSON with the nutritional information for the
 recognised food. The response is the first item returned by the CalorieNinjas
 nutrition API, with these fields (sample values from the CalorieNinjas API
 documentation):
@@ -146,7 +146,7 @@ Returns nutritional information for a food name, without an image. Used by
 the mobile app when the user manually corrects the food name after a wrong
 prediction.
 
-**Request** — JSON body:
+**Request**: JSON body:
 
 ```bash
 curl -X POST http://localhost:5000/get-food-details \
@@ -154,7 +154,7 @@ curl -X POST http://localhost:5000/get-food-details \
   -d '{"food_name": "pizza"}'
 ```
 
-**Response** — `200 OK`, JSON in the same CalorieNinjas item format as
+**Response**: `200 OK`, JSON in the same CalorieNinjas item format as
 `/predict` (see above), for the food name supplied.
 
 ## Recognised foods
@@ -180,9 +180,9 @@ The food classifier is a **MobileNetV2** convolutional neural network
 
 - **Depthwise separable convolutions** and an **inverted residual
   structure** keep the parameter count and computational cost low while
-  keeping accuracy high — the reason it is suited to real-time use on mobile
+  keeping accuracy high, the reason it is suited to real-time use on mobile
   and resource-constrained devices.
-- **Transfer learning** — the model starts from weights pre-trained on a
+- **Transfer learning**: the model starts from weights pre-trained on a
   large dataset and is fine-tuned on the 18 food classes, so good accuracy
   is possible from a limited food dataset.
 - Training was done in an **Anaconda Jupyter Notebook**, using training code
@@ -204,26 +204,26 @@ From the project evaluation (Chapter 5 of the report):
   the 18 food categories.
 - Calorie estimates were within **±10%** of the actual calorie content for
   **standard portion sizes**.
-- The model is strongest on visually distinctive foods — for example **pizza
+- The model is strongest on visually distinctive foods, for example **pizza
   and sushi**, whose textures, colours and shapes are easy to tell apart.
-- It can confuse visually similar foods — for example **donuts and ice
-  cream**, which are similar in colour and texture — as shown by the
+- It can confuse visually similar foods, for example **donuts and ice
+  cream**, which are similar in colour and texture, as shown by the
   confusion matrix in the report.
 - Calorie accuracy drops for **non-standard portion sizes**, because portion
   size is estimated from a 2D photo; this is the main limitation of the
   current approach.
 - The classification report and confusion matrix from the evaluation are
-  reproduced as figures in the project report (Figures 17–19).
+  reproduced as figures in the project report (Figures 17-19).
 
 ## Tech stack
 
 | Technology | Role |
 | --- | --- |
-| **Python 3** | Implementation language — chosen for its simplicity and its machine learning ecosystem (TensorFlow, PyTorch, scikit-learn) |
+| **Python 3** | Implementation language, chosen for its simplicity and its machine learning ecosystem (TensorFlow, PyTorch, scikit-learn) |
 | **Flask** | Lightweight WSGI web framework; routing (`request`, `jsonify`) and the REST endpoints |
 | **TensorFlow / Keras** | Loads and runs the pre-trained MobileNetV2 model (`food101_model.h5`) |
 | **Pillow (PIL)** | Image loading and resizing (`Image.open`, resize to 224×224) |
-| **NumPy** | Array handling — converting the image to an array, normalising pixel values, `argmax` over the prediction |
+| **NumPy** | Array handling, converting the image to an array, normalising pixel values, `argmax` over the prediction |
 | **requests** | HTTP calls to the CalorieNinjas nutrition API |
 | **json** | Parsing the CalorieNinjas response |
 
@@ -251,7 +251,7 @@ simple for a project of this size.
 ### Prerequisites
 
 - Python 3
-- A CalorieNinjas API key — the server queries the CalorieNinjas API for
+- A CalorieNinjas API key, the server queries the CalorieNinjas API for
   nutritional information, so a valid API key is required. Set it as the
   `CALORIE_NINJAS_API_KEY` environment variable before starting the server
   (see [Run](#run) below). Never put the key in the code or commit it.
@@ -285,7 +285,7 @@ trained and tested in Anaconda Jupyter Notebook.
 ## Security notes
 
 - The API currently runs in Flask **debug mode** (`app.run(debug=True)`) and
-  is intended for **local development only** — do not expose it directly to
+  is intended for **local development only**: do not expose it directly to
   the internet.
 - The CalorieNinjas API key is read from the `CALORIE_NINJAS_API_KEY`
   environment variable at startup (`app.py` exits with an error if it is
@@ -298,24 +298,24 @@ trained and tested in Anaconda Jupyter Notebook.
   treat the old key as compromised. Removing it from history entirely
   would require rewriting the repo's history (for example with
   `git filter-repo`), which changes commit hashes and needs everyone using
-  the repo to re-clone — only do that if you decide it is worth it.
+  the repo to re-clone, only do that if you decide it is worth it.
 - The endpoints have no authentication of their own, so anyone who can reach
   the server can use them; add authentication (and HTTPS) before any public
   deployment.
 
 ## Limitations
 
-- **One food item per photo** — the model classifies a single dish; a plate
+- **One food item per photo**: the model classifies a single dish; a plate
   with several different foods is not recognised item by item.
-- **18 food categories only** — dishes outside these classes cannot be
+- **18 food categories only**: dishes outside these classes cannot be
   recognised.
-- **Portion size is estimated from a 2D photo** — calorie accuracy falls for
+- **Portion size is estimated from a 2D photo**: calorie accuracy falls for
   non-standard portion sizes.
 - **Visually similar foods** (for example donuts and ice cream) can be
   confused.
-- **Photo quality matters** — lighting, camera angle and image quality all
+- **Photo quality matters**: lighting, camera angle and image quality all
   affect recognition.
-- **Local server only** — the API runs on a local machine and is reachable
+- **Local server only**: the API runs on a local machine and is reachable
   only on the same network; it is not publicly hosted, and there is no
   authentication on the endpoints.
 
@@ -323,33 +323,33 @@ trained and tested in Anaconda Jupyter Notebook.
 
 Ideas identified in the project report for taking the system further:
 
-- **Better portion size estimation** — 3D modelling / volume estimation,
+- **Better portion size estimation**: 3D modelling / volume estimation,
   augmented reality or other computer vision techniques to measure portion
   size more precisely from a photo.
-- **Multi-food item recognition** — identify and calculate calories for
+- **Multi-food item recognition**: identify and calculate calories for
   several foods in a single image.
-- **A bigger, more diverse food database** — more categories, including
+- **A bigger, more diverse food database**: more categories, including
   regional cuisines and traditional dishes, so the tool works for a wider
   range of diets and cultures.
-- **More nutritional metrics** — beyond calories and macronutrients, add
+- **More nutritional metrics**: beyond calories and macronutrients, add
   micronutrients (vitamins and minerals) and dietary fibre.
-- **Public hosting** — deploy on a cloud server (for example AWS EC2 or
+- **Public hosting**: deploy on a cloud server (for example AWS EC2 or
   Heroku), with Nginx or Apache in front, Gunicorn as the application
   server, a domain name, and an SSL certificate from Let's Encrypt, plus
   logging, monitoring and backups so the service stays available.
-- **User customisation and feedback loop** — let users enter custom portion
+- **User customisation and feedback loop**: let users enter custom portion
   sizes and ingredients, and feed corrections back so estimates improve
   over time.
 
 ## Related repositories
 
 - [calorie_estimation_mobile_app](https://github.com/scarioEva/calorie_estimation_mobile_app)
-  — Flutter app that captures food photos and displays the calorie estimates
+ , Flutter app that captures food photos and displays the calorie estimates
 
 ## Project background
 
 - **Report:** "Live Food Image Calorie Estimation Using Mobile App and
-  Machine Learning", Akhil Ashokan (N1202438), MSc Computer Science,
+  Machine Learning", Akhil Ashokan, MSc Computer Science,
   Nottingham Trent University, 2024.
 - **Dataset:** Food-101 (Kaggle), 100,000+ images across 101 categories,
   with 18 categories used here.
